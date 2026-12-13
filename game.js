@@ -10,6 +10,9 @@
   const gameBoard = document.querySelector(".game-board");
   const musicPlayer = document.querySelector("#music-player");
   const youtubePlayer = document.querySelector("#youtube-player");
+  const celebrationEffects = document.querySelector("#celebration-effects");
+  const snowLayer = document.querySelector("#snow-layer");
+  const santaFlight = document.querySelector("#santa-flight");
   const stepIndicator = document.querySelector(".step-indicator");
   const stepLabel = document.querySelector("#step-label");
   const tapHint = document.querySelector("#tap-hint");
@@ -20,15 +23,15 @@
   const audioStatus = document.querySelector("#audio-status");
 
   const messages = {
-    introLong: "這是長燈飾，長長的燈串。",
+    introLong: "這是祥燈飾，祥祥的燈串。",
     introShort: "這是短燈飾，短短的燈串。",
-    long: "長燈飾，長長的！請點一下畫面任何地方，把長燈飾掛上樹。",
-    longComplete: "長燈飾掛好了！",
+    long: "祥燈飾，祥祥的！請點一下畫面任何地方，把祥燈飾掛上樹。",
+    longComplete: "祥燈飾掛好了！",
     short: "短燈飾，短短的！請點一下畫面任何地方，把短燈飾也掛上樹。",
-    shortComplete: "短燈飾掛好了！長——短！聽聽聖誕歌吧！",
+    shortComplete: "短燈飾掛好了！祥——短！聽聽聖誕歌吧！",
   };
   const phrases = {
-    long: "長",
+    long: "祥",
     short: "短",
   };
   const youtubeEmbedUrl =
@@ -38,6 +41,8 @@
   let phase = "ready";
   let celebrationStarted = false;
   let voiceTimer = null;
+  let santaTimer = null;
+  let santaFlightTimer = null;
   let phraseIndex = 0;
 
   function speak(text, options = {}) {
@@ -145,6 +150,48 @@
     window.setTimeout(() => playArea.classList.remove("is-celebrating"), 1300);
   }
 
+  function startSnowfall() {
+    snowLayer.replaceChildren();
+
+    for (let index = 0; index < 28; index += 1) {
+      const snowflake = document.createElement("span");
+      snowflake.className = "snowflake";
+      snowflake.style.left = `${Math.random() * 100}%`;
+      snowflake.style.setProperty("--flake-size", `${2 + Math.random() * 3}px`);
+      snowflake.style.setProperty("--flake-drift", `${Math.random() * 90 - 45}px`);
+      snowflake.style.setProperty("--flake-duration", `${7 + Math.random() * 8}s`);
+      snowflake.style.setProperty("--flake-delay", `${-Math.random() * 15}s`);
+      snowLayer.append(snowflake);
+    }
+
+    celebrationEffects.classList.add("is-active");
+  }
+
+  function scheduleSantaFlyover() {
+    if (phase !== "complete") {
+      return;
+    }
+
+    santaTimer = window.setTimeout(() => {
+      if (phase !== "complete") {
+        return;
+      }
+
+      const duration = 7 + Math.random() * 5;
+      const flyingRight = Math.random() < 0.5;
+      santaFlight.style.setProperty("--santa-top", `${10 + Math.random() * 52}%`);
+      santaFlight.style.setProperty("--santa-duration", `${duration}s`);
+      santaFlight.classList.remove("is-flying-left", "is-flying-right");
+      void santaFlight.offsetWidth;
+      santaFlight.classList.add(flyingRight ? "is-flying-right" : "is-flying-left");
+
+      santaFlightTimer = window.setTimeout(() => {
+        santaFlight.classList.remove("is-flying-left", "is-flying-right");
+        scheduleSantaFlyover();
+      }, duration * 1000);
+    }, 9000 + Math.random() * 16000);
+  }
+
   function nextLight() {
     if (phase === "long-animation") {
       treeScene.classList.add("show-long");
@@ -217,7 +264,14 @@
 
   function stopCelebration() {
     window.clearInterval(voiceTimer);
+    window.clearTimeout(santaTimer);
+    window.clearTimeout(santaFlightTimer);
     voiceTimer = null;
+    santaTimer = null;
+    santaFlightTimer = null;
+    celebrationEffects.classList.remove("is-active");
+    snowLayer.replaceChildren();
+    santaFlight.classList.remove("is-flying-left", "is-flying-right");
     window.speechSynthesis?.cancel();
   }
 
@@ -233,6 +287,8 @@
     musicPlayer.hidden = false;
     youtubePlayer.src = youtubeEmbedUrl;
     soundLabel.textContent = "重聽語音";
+    startSnowfall();
+    scheduleSantaFlyover();
 
     const speakNextPhrase = () => {
       const kind = phraseIndex % 2 === 0 ? "long" : "short";
@@ -248,7 +304,7 @@
       if (phase === "complete") {
         window.setTimeout(() => {
           if (phase === "complete") {
-            stepLabel.textContent = `${kind === "long" ? "長——" : "短——"}${nextKind}！`;
+            stepLabel.textContent = `${kind === "long" ? "祥——" : "短——"}${nextKind}！`;
           }
         }, 500);
       }
