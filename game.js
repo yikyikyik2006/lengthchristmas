@@ -7,6 +7,9 @@
   const treeScene = document.querySelector("#tree-scene");
   const longCard = document.querySelector("#long-card");
   const shortCard = document.querySelector("#short-card");
+  const gameBoard = document.querySelector(".game-board");
+  const musicPlayer = document.querySelector("#music-player");
+  const youtubePlayer = document.querySelector("#youtube-player");
   const stepIndicator = document.querySelector(".step-indicator");
   const stepLabel = document.querySelector("#step-label");
   const tapHint = document.querySelector("#tap-hint");
@@ -17,8 +20,8 @@
   const audioStatus = document.querySelector("#audio-status");
 
   const messages = {
-    intro:
-      "聖誕樹需要兩款漂亮的燈飾。這是長燈飾，長長的燈串。這是短燈飾，短短的燈串。先來放長燈飾！",
+    introLong: "這是長燈飾，長長的燈串。",
+    introShort: "這是短燈飾，短短的燈串。",
     long: "長燈飾，長長的！請點一下畫面任何地方，把長燈飾掛上樹。",
     longComplete: "長燈飾掛好了！",
     short: "短燈飾，短短的！請點一下畫面任何地方，把短燈飾也掛上樹。",
@@ -28,15 +31,13 @@
     long: "長",
     short: "短",
   };
-  const melody = [523.25, 523.25, 587.33, 659.25, 523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 440, 523.25, 493.88, 392, 440, 523.25];
+  const youtubeEmbedUrl =
+    "https://www.youtube-nocookie.com/embed/EsZ9tNunJuQ?autoplay=1&controls=1&playsinline=1&rel=0&list=PLDwe1hVop-7ctOnj-RoAolBCzurY3yUVN";
   const speechAvailable = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
   let phase = "ready";
   let celebrationStarted = false;
-  let musicTimer = null;
   let voiceTimer = null;
-  let audioContext = null;
-  let melodyIndex = 0;
   let phraseIndex = 0;
 
   function speak(text, options = {}) {
@@ -101,9 +102,39 @@
     phase = kind;
     card.classList.add("is-active");
     otherCard.classList.remove("is-active");
+    soundButton.disabled = false;
     updateStep(`輪到${text}`);
     showHint(isLong ? "輕輕點一下畫面，把長燈飾掛上樹！" : "再輕輕點一下畫面，把短燈飾也掛上樹！");
     speak(messages[kind]);
+  }
+
+  function beginLongStep() {
+    if (phase === "intro") {
+      highlightLights("long");
+    }
+  }
+
+  function introduceShortLights() {
+    if (phase !== "intro" && phase !== "ready") {
+      return;
+    }
+
+    longCard.classList.remove("is-active");
+    shortCard.classList.add("is-active");
+    speak(messages.introShort, {
+      onend: beginLongStep,
+      onError: beginLongStep,
+      onUnavailable: beginLongStep,
+    });
+  }
+
+  function introduceLights() {
+    longCard.classList.add("is-active");
+    speak(messages.introLong, {
+      onend: introduceShortLights,
+      onError: introduceShortLights,
+      onUnavailable: introduceShortLights,
+    });
   }
 
   function showConfetti() {
@@ -183,56 +214,8 @@
     window.setTimeout(nextLight, 1850);
   }
 
-  function playNote(frequency) {
-    if (!audioContext || audioContext.state !== "running") {
-      return;
-    }
-
-    const oscillator = audioContext.createOscillator();
-    const volume = audioContext.createGain();
-    const now = audioContext.currentTime;
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-    volume.gain.setValueAtTime(0.0001, now);
-    volume.gain.exponentialRampToValueAtTime(0.055, now + 0.035);
-    volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-    oscillator.connect(volume);
-    volume.connect(audioContext.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.38);
-  }
-
-  function prepareMusic() {
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) {
-      showAudioStatus("這部裝置不支援播放音樂；仍可繼續欣賞燈飾。");
-      return;
-    }
-
-    try {
-      audioContext = new AudioContextConstructor();
-      resumeMusicContext();
-    } catch (error) {
-      audioContext = null;
-      showAudioStatus("音樂暫時無法播放，請檢查裝置的音訊設定。");
-    }
-  }
-
-  function resumeMusicContext() {
-    if (!audioContext || audioContext.state !== "suspended") {
-      return;
-    }
-
-    audioContext.resume().catch(() => {
-      showAudioStatus("音樂暫時無法播放，請檢查裝置的音訊設定。");
-    });
-  }
-
   function stopCelebration() {
-    window.clearInterval(musicTimer);
     window.clearInterval(voiceTimer);
-    musicTimer = null;
     voiceTimer = null;
     window.speechSynthesis?.cancel();
   }
@@ -244,16 +227,11 @@
     celebrationStarted = true;
     stopCelebration();
     phraseIndex = 0;
-    melodyIndex = 0;
     treeScene.classList.add("is-finished", "is-shining");
+    gameBoard.classList.add("is-playing-song");
+    musicPlayer.hidden = false;
+    youtubePlayer.src = youtubeEmbedUrl;
     soundLabel.textContent = "重聽語音";
-
-    resumeMusicContext();
-
-    musicTimer = window.setInterval(() => {
-      playNote(melody[melodyIndex]);
-      melodyIndex = (melodyIndex + 1) % melody.length;
-    }, 390);
 
     const speakNextPhrase = () => {
       const kind = phraseIndex % 2 === 0 ? "long" : "short";
@@ -285,33 +263,21 @@
     }
 
     phase = "intro";
-    prepareMusic();
     welcomeCard.classList.add("is-hiding");
     welcomeCard.setAttribute("aria-hidden", "true");
     soundButton.disabled = true;
     updateStep("先認識兩款燈飾");
-    longCard.classList.add("is-active");
-    shortCard.classList.add("is-active");
+    introduceLights();
 
     window.setTimeout(() => {
       welcomeCard.hidden = true;
     }, 240);
 
-    speak(messages.intro, {
-      onend: () => highlightLights("long"),
-      onUnavailable: () => highlightLights("long"),
-      onError: () => {
-        if (phase === "intro") {
-          highlightLights("long");
-        }
-      },
-    });
-
     window.setTimeout(() => {
       if (phase === "intro") {
         highlightLights("long");
       }
-    }, 10000);
+    }, 15000);
   }
 
   function advance() {
@@ -321,6 +287,9 @@
       stopCelebration();
       phase = "ready";
       celebrationStarted = false;
+      gameBoard.classList.remove("is-playing-song");
+      musicPlayer.hidden = true;
+      youtubePlayer.src = "about:blank";
       treeScene.classList.remove(
         "show-long",
         "show-short",
@@ -368,7 +337,7 @@
     } else if (phase === "short" || phase === "short-animation") {
       speak(messages.short);
     } else if (phase === "ready") {
-      speak(messages.intro);
+      introduceLights();
     }
   });
 

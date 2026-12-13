@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#fff8ef">
+    <meta name="theme-color" content="#050505">
     <meta name="description" content="一起聽聽長燈飾和短燈飾的聲音，幫聖誕樹掛上漂亮燈串！">
     <title>長長短短聖誕樹</title>
     <link rel="stylesheet" href="styles.css">
@@ -11,37 +11,21 @@
   </head>
   <body>
     <main class="game">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="長長短短聖誕樹首頁">
-          <span class="brand-icon" aria-hidden="true">✦</span>
-          <span>小小聖誕樂園</span>
-        </a>
-        <span class="season-label"><span aria-hidden="true">❄</span> 一起過聖誕 <span aria-hidden="true">❄</span></span>
-      </header>
-
-      <section class="intro">
-        <div class="eyebrow"><span aria-hidden="true">🎄</span> 聽一聽，玩一玩</div>
-        <h1>長長短短聖誕樹</h1>
-        <p>跟著聲音，把閃亮的燈飾掛在聖誕樹上吧！</p>
-      </section>
-
       <section class="game-board" aria-label="聖誕樹燈飾遊戲">
         <div class="board-top">
           <div class="step-indicator" aria-live="polite">
             <span class="step-dot" aria-hidden="true"></span>
-            <span id="step-label">準備好了嗎？</span>
+            <span class="sr-only" id="step-label">準備好了嗎？</span>
           </div>
           <button class="sound-button" id="sound-button" type="button" aria-label="重聽語音介紹">
-            <span aria-hidden="true">🔊</span>
-            <span id="sound-label">聽一聽</span>
+            <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4Zm12.2-.5v7a4 4 0 0 0 0-7Zm0-4v2a8 8 0 0 1 0 11v2a10 10 0 0 0 0-15Z"></path>
+            </svg>
+            <span class="sr-only" id="sound-label">聽一聽</span>
           </button>
         </div>
 
         <div class="play-area" id="play-area" tabindex="0" aria-label="裝飾聖誕樹的遊戲區；在畫面上按一下即可掛上燈飾">
-          <div class="sky-decoration sky-star sky-star-one" aria-hidden="true">✦</div>
-          <div class="sky-decoration sky-star sky-star-two" aria-hidden="true">✧</div>
-          <div class="sky-decoration sky-moon" aria-hidden="true">☾</div>
-
           <div class="tree-scene" id="tree-scene">
             <div class="tree-glow" aria-hidden="true"></div>
             <img class="tree-image" src="christmas_bare_tree_transparent.png" alt="一棵還沒有裝飾的綠色聖誕樹">
@@ -49,58 +33,48 @@
               <img class="string-image long-string long-row-one" src="christmas_long_lights_transparent.png" alt="">
               <img class="string-image long-string long-row-two" src="christmas_long_lights_transparent.png" alt="">
               <img class="string-image long-string long-row-three" src="christmas_long_lights_transparent.png" alt="">
-              <img class="string-image long-string long-row-four" src="christmas_long_lights_transparent.png" alt="">
-              <img class="string-image long-string long-row-five" src="christmas_long_lights_transparent.png" alt="">
               <img class="string-image short-string short-row-one" src="christmas_short_lights_transparent (1).png" alt="">
               <img class="string-image short-string short-row-two" src="christmas_short_lights_transparent (1).png" alt="">
-              <img class="string-image short-string short-row-three" src="christmas_short_lights_transparent (1).png" alt="">
-              <img class="string-image short-string short-row-four" src="christmas_short_lights_transparent (1).png" alt="">
-              <img class="string-image short-string short-row-five" src="christmas_short_lights_transparent (1).png" alt="">
             </div>
             <div class="tree-base" aria-hidden="true"></div>
           </div>
 
           <div class="welcome-card" id="welcome-card">
-            <span class="welcome-emoji" aria-hidden="true">🎁</span>
-            <h2>來幫聖誕樹掛燈飾！</h2>
-            <p>先聽聽長燈飾和短燈飾，再用手指幫它們掛上樹。</p>
-            <button class="start-button" id="start-button" type="button">開始遊戲 <span aria-hidden="true">→</span></button>
+            <button class="start-button" id="start-button" type="button" aria-label="開始遊戲">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.75v12.5L19 12 8 5.75Z"></path>
+              </svg>
+            </button>
           </div>
 
           <div class="tap-hint" id="tap-hint" aria-live="polite" hidden>
-            <span class="tap-icon" aria-hidden="true">👆</span>
-            <span id="tap-message"></span>
+            <svg class="tap-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6L12 2Zm7 13 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path>
+            </svg>
+            <span class="sr-only" id="tap-message"></span>
           </div>
         </div>
 
-        <div class="ornament-legend" aria-label="兩款燈飾">
+        <div class="ornament-legend" id="ornament-legend" aria-label="兩款燈飾">
           <div class="ornament-card" id="long-card">
-            <span class="ornament-swatch long-swatch" aria-hidden="true"></span>
-            <span class="ornament-copy">
-              <span class="ornament-name">長燈飾</span>
-              <span class="ornament-description">長長的燈串</span>
-            </span>
-            <span class="ornament-note" aria-hidden="true">長</span>
+            <img class="ornament-preview ornament-preview-long" src="christmas_long_lights_transparent.png" alt="長燈飾">
           </div>
           <div class="ornament-card" id="short-card">
-            <span class="ornament-swatch short-swatch" aria-hidden="true"></span>
-            <span class="ornament-copy">
-              <span class="ornament-name">短燈飾</span>
-              <span class="ornament-description">短短的燈串</span>
-            </span>
-            <span class="ornament-note" aria-hidden="true">短</span>
+            <img class="ornament-preview ornament-preview-short" src="christmas_short_lights_transparent (1).png" alt="短燈飾">
+          </div>
+          <div class="music-player" id="music-player" hidden>
+            <iframe
+              id="youtube-player"
+              title="聖誕歌曲 YouTube 官方播放器"
+              allow="autoplay; encrypted-media; picture-in-picture; web-share"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
           </div>
         </div>
-
-        <footer class="board-footer">
-          <span aria-hidden="true">✨</span>
-          <span>輕輕一點，或用一、兩、三隻手指觸碰畫面就可以！</span>
-          <span aria-hidden="true">✨</span>
-        </footer>
       </section>
 
-      <p class="page-note">準備好你的小手，和聖誕樹做好朋友吧 <span aria-hidden="true">♥</span></p>
-      <p class="audio-status" id="audio-status" role="status" aria-live="polite" hidden></p>
+      <p class="audio-status sr-only" id="audio-status" role="status" aria-live="polite" hidden></p>
     </main>
     <div class="sr-only" id="announcer" aria-live="assertive" aria-atomic="true"></div>
   </body>
