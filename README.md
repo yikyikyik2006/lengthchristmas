@@ -6,6 +6,8 @@
 
 <https://yikyikyik2006.github.io/lengthchristmas/>
 
+推送更新到 `main` 分支後，GitHub Pages 會自動重新部署遊戲。
+
 ## 開始遊戲
 
 以本機網頁伺服器開啟專案目錄，例如：
