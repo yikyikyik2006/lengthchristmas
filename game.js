@@ -129,6 +129,7 @@
   }
 
   function introduceLights() {
+    shortCard.classList.remove("is-active");
     longCard.classList.add("is-active");
     speak(messages.introLong, {
       onend: introduceShortLights,

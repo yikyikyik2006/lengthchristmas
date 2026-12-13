@@ -43,17 +43,18 @@ button {
 }
 
 .game-board {
+  position: relative;
   display: grid;
   width: 100%;
   height: calc(100svh - var(--screen-safe-top) - var(--screen-safe-bottom));
   min-height: 430px;
-  grid-template-rows: 52px minmax(0, 1fr) 92px;
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   overflow: hidden;
   background: #050505;
 }
 
 .game-board.is-playing-song {
-  grid-template-rows: 52px minmax(0, 1fr) 232px;
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
 }
 
 .game-board.is-playing-song .ornament-card {
@@ -61,12 +62,18 @@ button {
 }
 
 .board-top {
-  position: relative;
   z-index: 4;
   display: flex;
+  position: absolute;
+  inset: 5px 0 auto;
   align-items: center;
   justify-content: space-between;
   padding: 5px 16px;
+  pointer-events: none;
+}
+
+.board-top > * {
+  pointer-events: auto;
 }
 
 .step-indicator {
@@ -148,9 +155,9 @@ button {
 
 .tree-scene {
   position: relative;
-  width: clamp(235px, 42vh, 390px);
-  max-width: 78vw;
-  max-height: min(70svh, 620px);
+  width: auto;
+  height: min(66svh, 100%);
+  max-width: 90vw;
   aspect-ratio: 1752 / 2336;
   isolation: isolate;
 }
@@ -331,13 +338,14 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(12px, 4vw, 36px);
-  padding: 8px clamp(14px, 5vw, 45px) max(10px, env(safe-area-inset-bottom));
+  min-height: 0;
+  padding: clamp(6px, 1.5vh, 16px) clamp(10px, 4vw, 38px);
 }
 
 .game-board.is-playing-song .ornament-legend {
   grid-template-columns: 1fr;
   place-items: center;
-  padding: 4px 8px;
+  padding: 0;
 }
 
 .music-player:not([hidden]) {
@@ -365,7 +373,7 @@ button {
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 70px;
+  min-height: 0;
   place-items: center;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 8%);
@@ -386,7 +394,8 @@ button {
 
 .ornament-preview {
   display: block;
-  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   opacity: 0.8;
   transition: filter 240ms ease, opacity 240ms ease, transform 240ms ease;
@@ -395,11 +404,14 @@ button {
 }
 
 .ornament-preview-long {
-  width: 94%;
+  width: 100%;
+  height: 100%;
 }
 
 .ornament-preview-short {
   width: 42%;
+  height: auto;
+  max-height: 100%;
 }
 
 .ornament-card.is-active .ornament-preview,
@@ -496,31 +508,22 @@ button {
 
 @media (min-width: 760px) {
   .game-board {
-    grid-template-rows: 62px minmax(0, 1fr) 112px;
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   }
 
   .game-board.is-playing-song {
-    grid-template-rows: 62px minmax(0, 1fr) 242px;
-  }
-
-  .tree-scene {
-    width: clamp(275px, 41vh, 405px);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
   .game-board {
     min-height: 0;
-    grid-template-rows: 44px minmax(0, 1fr) 66px;
+    grid-template-rows: minmax(0, 2fr) minmax(84px, 1fr);
   }
 
   .game-board.is-playing-song {
-    grid-template-rows: 40px minmax(150px, 1fr) 208px;
-  }
-
-  .tree-scene {
-    width: min(65vh, 275px);
-    max-height: 77svh;
+    grid-template-rows: minmax(0, 2fr) minmax(200px, 1fr);
   }
 
   .ornament-card {
@@ -528,51 +531,36 @@ button {
     border-radius: 12px;
   }
 
-  .ornament-legend {
-    padding-top: 5px;
-  }
-
-  .game-board.is-playing-song .ornament-legend {
-    padding: 4px;
-  }
-
   .game-board.is-playing-song .music-player {
     width: 200px;
     height: 200px;
   }
 
-  .start-button {
-    width: 59px;
-    height: 59px;
+  .game-board.is-playing-song .ornament-legend {
+    padding: 0;
   }
 }
 
 @media (max-width: 520px) {
   .game-board {
-    grid-template-rows: 48px minmax(0, 1fr) 86px;
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   }
 
   .game-board.is-playing-song {
-    grid-template-rows: 48px minmax(0, 1fr) 232px;
+    grid-template-rows: minmax(0, 2fr) minmax(200px, 1fr);
   }
 
   .tree-scene {
-    width: min(42vh, 305px);
-    max-width: 79vw;
-    max-height: 65svh;
-  }
-
-  .ornament-card {
-    min-height: 64px;
-    border-radius: 15px;
-  }
-
-  .ornament-preview-long {
-    width: 96%;
+    height: min(64svh, 100%);
   }
 
   .ornament-preview-short {
     width: 40%;
+  }
+
+  .music-player:not([hidden]) {
+    width: 200px;
+    height: 200px;
   }
 }
 
