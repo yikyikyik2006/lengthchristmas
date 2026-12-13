@@ -164,6 +164,7 @@
       snowLayer.append(snowflake);
     }
 
+    celebrationEffects.hidden = false;
     celebrationEffects.classList.add("is-active");
   }
 
@@ -181,12 +182,14 @@
       const flyingRight = Math.random() < 0.5;
       santaFlight.style.setProperty("--santa-top", `${10 + Math.random() * 52}%`);
       santaFlight.style.setProperty("--santa-duration", `${duration}s`);
+      santaFlight.hidden = false;
       santaFlight.classList.remove("is-flying-left", "is-flying-right");
       void santaFlight.offsetWidth;
       santaFlight.classList.add(flyingRight ? "is-flying-right" : "is-flying-left");
 
       santaFlightTimer = window.setTimeout(() => {
         santaFlight.classList.remove("is-flying-left", "is-flying-right");
+        santaFlight.hidden = true;
         scheduleSantaFlyover();
       }, duration * 1000);
     }, 9000 + Math.random() * 16000);
@@ -270,8 +273,10 @@
     santaTimer = null;
     santaFlightTimer = null;
     celebrationEffects.classList.remove("is-active");
+    celebrationEffects.hidden = true;
     snowLayer.replaceChildren();
     santaFlight.classList.remove("is-flying-left", "is-flying-right");
+    santaFlight.hidden = true;
     window.speechSynthesis?.cancel();
   }
 
