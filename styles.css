@@ -165,7 +165,7 @@ button {
 
 .celebration-effects {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   inset: 0;
   overflow: hidden;
   opacity: 0;
@@ -193,17 +193,19 @@ button {
 .snowflake {
   position: absolute;
   top: -8svh;
-  width: var(--flake-size, 3px);
-  height: var(--flake-size, 3px);
+  z-index: 1;
+  width: var(--flake-size, 4px);
+  height: var(--flake-size, 4px);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 5px rgb(255 255 255 / 72%);
+  box-shadow: 0 0 7px rgb(255 255 255 / 92%);
   opacity: 0;
   animation: snowfall var(--flake-duration, 10s) var(--flake-delay, 0s) linear infinite;
 }
 
 .santa-flight {
   position: absolute;
+  z-index: 2;
   top: var(--santa-top, 18%);
   left: 0;
   width: min(230px, 30vw);
@@ -282,11 +284,13 @@ button {
 }
 
 .short-row-one {
+  left: calc(50% - 20px);
   top: calc(43% - 20px);
   width: 43%;
 }
 
 .short-row-two {
+  left: calc(50% - 20px);
   top: calc(67% - 20px);
   width: 43%;
 }
@@ -677,5 +681,10 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .snowflake {
+    animation-duration: 14s !important;
+    animation-iteration-count: infinite !important;
   }
 }
