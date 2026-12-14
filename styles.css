@@ -117,6 +117,10 @@ button {
   transition: transform 160ms ease, box-shadow 200ms ease;
 }
 
+.sound-button[hidden] {
+  display: none;
+}
+
 .sound-button:active,
 .start-button:active {
   transform: scale(0.94);
@@ -292,13 +296,13 @@ button {
 }
 
 .short-row-one {
-  left: calc(50% - 10px);
+  left: 50%;
   top: calc(43% - 20px);
   width: 43%;
 }
 
 .short-row-two {
-  left: calc(50% - 10px);
+  left: 50%;
   top: calc(67% - 20px);
   width: 43%;
 }

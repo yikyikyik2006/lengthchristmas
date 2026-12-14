@@ -302,6 +302,7 @@
     celebrationStarted = true;
     stopCelebration();
     phraseIndex = 0;
+    soundButton.hidden = false;
     treeScene.classList.add("is-finished", "is-shining");
     gameBoard.classList.add("is-playing-song");
     musicPlayer.hidden = false;
@@ -364,6 +365,7 @@
       celebrationStarted = false;
       gameBoard.classList.remove("is-playing-song");
       musicPlayer.hidden = true;
+      soundButton.hidden = true;
       youtubePlayer.src = "about:blank";
       treeScene.classList.remove(
         "show-long",
