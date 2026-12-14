@@ -40,6 +40,8 @@
 
   let phase = "ready";
   let celebrationStarted = false;
+  let voiceEnabled = true;
+  let lastSpeech = null;
   let voiceTimer = null;
   let santaTimer = null;
   let santaFlightTimer = null;
@@ -47,6 +49,19 @@
 
   function speak(text, options = {}) {
     announcer.textContent = text;
+
+    if (!voiceEnabled) {
+      if (options.onUnavailable) {
+        options.onUnavailable();
+      }
+      return;
+    }
+
+    lastSpeech = {
+      text,
+      rate: options.rate,
+      pitch: options.pitch,
+    };
 
     if (!speechAvailable) {
       showAudioStatus("這部裝置不支援語音朗讀，請看畫面提示繼續玩。");
@@ -78,7 +93,9 @@
       }
     };
 
-    window.speechSynthesis.cancel();
+    if (options.interrupt !== false) {
+      window.speechSynthesis.cancel();
+    }
     window.speechSynthesis.speak(utterance);
   }
 
@@ -107,7 +124,6 @@
     phase = kind;
     card.classList.add("is-active");
     otherCard.classList.remove("is-active");
-    soundButton.disabled = false;
     updateStep(`輪到${text}`);
     showHint(isLong ? "輕輕點一下畫面，把長燈飾掛上樹！" : "再輕輕點一下畫面，把短燈飾也掛上樹！");
     speak(messages[kind]);
@@ -179,16 +195,15 @@
       }
 
       const duration = 7 + Math.random() * 5;
-      const flyingRight = Math.random() < 0.5;
       santaFlight.style.setProperty("--santa-top", `${10 + Math.random() * 52}%`);
       santaFlight.style.setProperty("--santa-duration", `${duration}s`);
       santaFlight.hidden = false;
-      santaFlight.classList.remove("is-flying-left", "is-flying-right");
+      santaFlight.classList.remove("is-flying-left");
       void santaFlight.offsetWidth;
-      santaFlight.classList.add(flyingRight ? "is-flying-right" : "is-flying-left");
+      santaFlight.classList.add("is-flying-left");
 
       santaFlightTimer = window.setTimeout(() => {
-        santaFlight.classList.remove("is-flying-left", "is-flying-right");
+        santaFlight.classList.remove("is-flying-left");
         santaFlight.hidden = true;
         scheduleSantaFlyover();
       }, duration * 1000);
@@ -275,7 +290,7 @@
     celebrationEffects.classList.remove("is-active");
     celebrationEffects.hidden = true;
     snowLayer.replaceChildren();
-    santaFlight.classList.remove("is-flying-left", "is-flying-right");
+    santaFlight.classList.remove("is-flying-left");
     santaFlight.hidden = true;
     window.speechSynthesis?.cancel();
   }
@@ -291,7 +306,6 @@
     gameBoard.classList.add("is-playing-song");
     musicPlayer.hidden = false;
     youtubePlayer.src = youtubeEmbedUrl;
-    soundLabel.textContent = "重聽語音";
     startSnowfall();
     scheduleSantaFlyover();
 
@@ -327,7 +341,6 @@
     phase = "intro";
     welcomeCard.classList.add("is-hiding");
     welcomeCard.setAttribute("aria-hidden", "true");
-    soundButton.disabled = true;
     updateStep("先認識兩款燈飾");
     introduceLights();
 
@@ -368,8 +381,6 @@
       welcomeCard.classList.remove("is-hiding");
       welcomeCard.removeAttribute("aria-hidden");
       tapHint.hidden = true;
-      soundButton.disabled = false;
-      soundLabel.textContent = "聽一聽";
       updateStep("準備好了嗎？", false);
     }
   }
@@ -392,14 +403,20 @@
   soundButton.addEventListener("click", (event) => {
     event.stopPropagation();
 
-    if (phase === "complete") {
-      speak(messages.shortComplete);
-    } else if (phase === "long" || phase === "long-animation" || phase === "long-added") {
-      speak(messages.long);
-    } else if (phase === "short" || phase === "short-animation") {
-      speak(messages.short);
-    } else if (phase === "ready") {
-      introduceLights();
+    voiceEnabled = !voiceEnabled;
+    soundButton.setAttribute("aria-pressed", String(voiceEnabled));
+    soundButton.setAttribute("aria-label", voiceEnabled ? "關閉語音朗讀" : "開啟語音朗讀");
+    soundButton.classList.toggle("is-muted", !voiceEnabled);
+    soundLabel.textContent = voiceEnabled ? "語音開啟" : "語音關閉";
+
+    if (!voiceEnabled) {
+      window.speechSynthesis?.cancel();
+    } else if (lastSpeech) {
+      speak(lastSpeech.text, {
+        rate: lastSpeech.rate,
+        pitch: lastSpeech.pitch,
+        interrupt: false,
+      });
     }
   });
 

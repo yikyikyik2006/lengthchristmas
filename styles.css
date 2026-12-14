@@ -140,6 +140,19 @@ button {
   fill: #d7c49b;
 }
 
+.speaker-mute-mark {
+  fill: none;
+  stroke: #d7c49b;
+  stroke-linecap: round;
+  stroke-width: 2.4px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.sound-button.is-muted .speaker-mute-mark {
+  opacity: 1;
+}
+
 .play-area {
   position: relative;
   display: grid;
@@ -207,20 +220,15 @@ button {
   position: absolute;
   z-index: 2;
   top: var(--santa-top, 18%);
-  left: 0;
+  right: auto;
+  left: 100%;
   width: min(230px, 30vw);
   height: auto;
   opacity: 0;
   filter: drop-shadow(0 3px 14px rgb(255 202 108 / 38%));
 }
 
-.santa-flight.is-flying-right {
-  animation: santa-flies-right var(--santa-duration, 9s) linear both;
-}
-
 .santa-flight.is-flying-left {
-  right: 0;
-  left: auto;
   animation: santa-flies-left var(--santa-duration, 9s) linear both;
 }
 
@@ -284,13 +292,13 @@ button {
 }
 
 .short-row-one {
-  left: calc(50% - 20px);
+  left: calc(50% - 10px);
   top: calc(43% - 20px);
   width: 43%;
 }
 
 .short-row-two {
-  left: calc(50% - 20px);
+  left: calc(50% - 10px);
   top: calc(67% - 20px);
   width: 43%;
 }
@@ -587,31 +595,17 @@ button {
   }
 }
 
-@keyframes santa-flies-right {
-  0% {
-    opacity: 0;
-    transform: translateX(-110%);
-  }
-  8%, 90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(calc(100vw + 110%));
-  }
-}
-
 @keyframes santa-flies-left {
   0% {
     opacity: 0;
-    transform: translateX(110%) scaleX(-1);
+    transform: translateX(0);
   }
   8%, 90% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateX(calc(-100vw - 110%)) scaleX(-1);
+    transform: translateX(calc(-100vw - 100%));
   }
 }
 
